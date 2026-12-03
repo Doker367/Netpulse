@@ -131,6 +131,26 @@ def test_build_site_event_recovered():
     assert evt.correlation.incidentKey == "netpulse:site:site-1"
 
 
+def test_build_site_event_recovered_links_active():
+    stale = contract.build_site_event(
+        "stale",
+        {
+            "site_id": "site-1",
+            "fired_at": "2026-12-03T14:48:00+00:00",
+            "last_seen_at": "2026-12-03T14:47:00+00:00",
+        },
+    )
+    recovered = contract.build_site_event(
+        "recovered",
+        {
+            "site_id": "site-1",
+            "fired_at": "2026-12-03T14:48:00+00:00",
+            "resolved_at": "2026-12-03T15:00:00+00:00",
+        },
+    )
+    assert recovered.correlation.relatedEventId == stale.eventId
+
+
 def test_mapping_alert_returns_none_for_missing_device():
     alert = {**ALERT, "labels": {**ALERT["labels"], "device_id": ""}}
     assert mapping.map_alert(alert) is None
