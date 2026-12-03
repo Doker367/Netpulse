@@ -356,6 +356,13 @@ def _notify_stale(entry: dict[str, Any], now: datetime) -> None:
     except Exception as exc:  # noqa: BLE001 - el estado se guarda igualmente
         logger.error("[watchdog] fallo notificando site_stale %s: %s", payload["site_id"], exc)
 
+    try:
+        from app.services.helpdesk import service as helpdesk_service
+
+        helpdesk_service.emit_site_event("stale", data)
+    except Exception as exc:  # noqa: BLE001 - la integración no rompe el watchdog
+        logger.warning("[watchdog] no se pudo encolar site_stale en HelpDesk: %s", exc)
+
 
 def _notify_recovered(entry: dict[str, Any], now: datetime) -> None:
     site_id = str(entry.get("site_id") or "?")
@@ -371,6 +378,7 @@ def _notify_recovered(entry: dict[str, Any], now: datetime) -> None:
         "collector_id": entry.get("collector_id"),
         "minutes_down": duration,
         "resolved_at": now.isoformat(timespec="microseconds"),
+        "fired_at": entry.get("fired_at"),
         "severity": "info",
     }
     logger.info("[watchdog] site %s recuperado", site_id)
@@ -378,6 +386,13 @@ def _notify_recovered(entry: dict[str, Any], now: datetime) -> None:
         notifications_svc.notify_event(EVENT_RECOVERED, data)
     except Exception as exc:  # noqa: BLE001
         logger.error("[watchdog] fallo notificando site_recovered %s: %s", site_id, exc)
+
+    try:
+        from app.services.helpdesk import service as helpdesk_service
+
+        helpdesk_service.emit_site_event("recovered", data)
+    except Exception as exc:  # noqa: BLE001 - la integración no rompe el watchdog
+        logger.warning("[watchdog] no se pudo encolar site_recovered en HelpDesk: %s", exc)
 
 
 # ── Evaluación ───────────────────────────────────────────────
