@@ -20,7 +20,7 @@ Comando:
   tests/test_helpdesk_docs.py -q
 ```
 
-Resultado: **45 tests, 0 fallos** (8 API, 9 contrato, 3 docs, 4 hooks, 9 outbox,
+Resultado: **46 tests, 0 fallos** (8 API, 10 contrato, 3 docs, 4 hooks, 9 outbox,
 4 sender, 2 signer, 6 worker).
 
 ## Suite completa
