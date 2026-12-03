@@ -346,6 +346,7 @@ def _notify_stale(entry: dict[str, Any], now: datetime) -> None:
         "minutes_without_contact": payload["minutes_without_contact"],
         "reason": payload["reason"],
         "last_seen_at": payload["last_seen_at"],
+        "fired_at": entry.get("fired_at"),
         "last_error": payload["last_error"],
         "last_error_at": payload["last_error_at"],
         "severity": "critical",
