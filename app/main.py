@@ -22,7 +22,7 @@ from app.middleware.metrics import MetricsMiddleware
 from app.middleware.security import SecurityHeadersMiddleware
 from app.models.schemas import HealthResponse
 from app.routers import devices, facts, config, bulk, audit, auth, netbox, command, metrics as metrics_router, templates, compliance, notifications, groups, export, scheduler, admin_users, prometheus_proxy, alerts, alerts_admin, topology, traceroute, traffic, ops, security_ext, integrations, collectors, system, monitoring, ai, terminal, firewall, sftp
-from app.routers import discovery, reports, remote
+from app.routers import discovery, reports, remote, helpdesk
 from app.services.inventory_svc import list_devices
 from app.utils.async_io import BlockingCallTimeout, env_timeout, run_blocking
 
@@ -85,9 +85,25 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"⚠️ Site watchdog no arrancó: {e}")
 
+    # Arrancar worker de integración con HelpDesk (si está habilitado)
+    try:
+        from app.services.helpdesk import service as helpdesk_service
+        if helpdesk_service.start():
+            print("🔗 Integración HelpDesk iniciada")
+        else:
+            print("🔗 Integración HelpDesk deshabilitada o sin configurar")
+    except Exception as e:
+        print(f"⚠️ Integración HelpDesk no inició: {e}")
+
     yield
 
     # Shutdown: detener collectors
+    try:
+        from app.services.helpdesk import service as helpdesk_service
+        helpdesk_service.stop()
+    except Exception:
+        pass
+
     try:
         from app.services.remote import watchdog_svc
         await watchdog_svc.stop()
@@ -262,6 +278,7 @@ app.include_router(notifications.router)
 app.include_router(admin_users.router)
 app.include_router(prometheus_proxy.router)
 app.include_router(alerts.router)
+app.include_router(helpdesk.router)
 app.include_router(alerts_admin.router)
 app.include_router(topology.router)
 app.include_router(traceroute.router)
