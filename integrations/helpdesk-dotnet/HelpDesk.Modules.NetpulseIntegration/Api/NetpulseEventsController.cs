@@ -5,11 +5,15 @@ using HelpDesk.Modules.NetpulseIntegration.Application;
 using HelpDesk.Modules.NetpulseIntegration.Contracts;
 using HelpDesk.Modules.NetpulseIntegration.Security;
 using HelpDesk.Modules.NetpulseIntegration.Worker;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HelpDesk.Modules.NetpulseIntegration.Api;
 
+// La autenticación de este endpoint es HMAC, no JWT/cookies. AllowAnonymous
+// evita que una FallbackPolicy global lo bloquee antes del filtro HMAC.
+[AllowAnonymous]
 [ApiController]
 [Route("api/integrations/netpulse/v1")]
 [ServiceFilter(typeof(NetpulseHmacFilter))]

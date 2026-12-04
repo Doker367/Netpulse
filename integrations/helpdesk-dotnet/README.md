@@ -163,6 +163,9 @@ Ajusta la tabla a la matriz real de SLA de HelpDesk.
 ## Seguridad
 
 - Firma sobre **bytes crudos**, no sobre el objeto deserializado.
+- El controlador lleva `[AllowAnonymous]` a propósito: la autenticación es la
+  firma HMAC. Sin él, una `FallbackPolicy` global de ASP.NET Core podría
+  devolver 401 antes de que el filtro HMAC se ejecute.
 - Ventana anti-replay de 300 s; relojes sincronizados.
 - `Secrets` admite `v1` y `v2` para rotar sin caída.
 - Comparación en tiempo constante.
