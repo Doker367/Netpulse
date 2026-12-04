@@ -23,6 +23,7 @@ from app.core.settings import ALERTMANAGER_TOKEN
 from app.middleware.auth import JWTBearer
 from app.middleware.rbac import requires_role
 from app.services import notifications_svc
+from app.services.helpdesk import service as helpdesk_service
 from app.utils.async_io import BlockingCallTimeout, env_timeout, run_blocking
 
 logger = logging.getLogger(__name__)
@@ -185,6 +186,21 @@ async def alertmanager_webhook(request: Request):
         message = annotations.get("description") or title
         severity = labels.get("severity", "warning")
         event = f"alert_{severity}_{status}"
+
+        # Encolar el evento normalizado para HelpDesk. Es independiente de la
+        # notificación: si falla, la alerta se sigue entregando por los canales
+        # existentes y el webhook responde igual.
+        try:
+            await run_blocking(
+                helpdesk_service.emit_from_alert,
+                alert,
+                timeout=env_timeout("NETPULSE_HELPDESK_ENQUEUE_TIMEOUT_S", 5.0),
+                label="encolar evento helpdesk",
+            )
+        except BlockingCallTimeout as exc:
+            logger.warning("[alerts] HelpDesk no encoló a tiempo: %s", exc)
+        except Exception as e:  # noqa: BLE001 — nunca romper el webhook
+            logger.warning("[alerts] no se pudo encolar en HelpDesk: %s", e)
 
         try:
             await run_blocking(

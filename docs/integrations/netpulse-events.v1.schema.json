@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://netpulse.local/schemas/netpulse-events.v1.json",
+  "title": "NetPulse HelpDesk Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "source",
+    "eventType",
+    "state",
+    "occurredAt",
+    "severity",
+    "device",
+    "details",
+    "correlation"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "eventId": {
+      "type": "string",
+      "pattern": "^evt-[0-9a-f]{32}$"
+    },
+    "source": { "const": "NetPulse" },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "device.down",
+        "device.recovered",
+        "device.unreachable",
+        "interface.down",
+        "high.cpu",
+        "high.memory",
+        "packet.loss.high",
+        "security.alert",
+        "backup.failed",
+        "site.unreachable",
+        "site.recovered"
+      ]
+    },
+    "state": { "type": "string", "enum": ["active", "recovered"] },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "severity": { "type": "string", "enum": ["critical", "warning", "info"] },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["externalId", "name", "type"],
+      "properties": {
+        "externalId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "ipAddress": { "type": ["string", "null"] },
+        "type": { "type": "string" },
+        "site": { "type": ["string", "null"] },
+        "driver": { "type": ["string", "null"] },
+        "protocol": { "type": ["string", "null"] }
+      }
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol": { "type": ["string", "null"] },
+        "message": { "type": "string" },
+        "alertName": { "type": ["string", "null"] },
+        "fingerprint": { "type": ["string", "null"] },
+        "lastSuccessfulCheck": { "type": ["string", "null"], "format": "date-time" },
+        "durationSeconds": { "type": ["integer", "null"], "minimum": 0 },
+        "minutesWithoutContact": { "type": ["integer", "null"], "minimum": 0 },
+        "reason": { "type": ["string", "null"] },
+        "collectorId": { "type": ["string", "null"] },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "correlation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["incidentKey"],
+      "properties": {
+        "incidentKey": { "type": "string", "minLength": 1 },
+        "relatedEventId": {
+          "type": ["string", "null"],
+          "pattern": "^evt-[0-9a-f]{32}$"
+        }
+      }
+    }
+  }
+}
